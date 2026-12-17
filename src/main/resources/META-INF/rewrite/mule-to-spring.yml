@@ -1,0 +1,63 @@
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: dev.dashaun.MuleToSpringBootPipeline
+displayName: Migrate Mule 4 application to Spring Boot and Spring Integration
+description: >-
+  Removes MuleSoft dependencies, plugins, properties, repositories, mule-application packaging,
+  and legacy Mule flow/artifact files, adds Spring Boot 4.1.3 parent POM, spring-boot-starter-web,
+  spring-boot-starter-integration, spring-integration-http, and spring-boot-maven-plugin,
+  and generates Spring Boot and Spring Integration Java DSL flows from Mule 4 XML files.
+recipeList:
+  - org.openrewrite.maven.RemoveDependency:
+      groupId: org.mule.*
+      artifactId: '*'
+  - org.openrewrite.maven.RemovePlugin:
+      groupId: org.mule.*
+      artifactId: '*'
+  - org.openrewrite.maven.ChangePackaging:
+      groupId: '*'
+      artifactId: '*'
+      oldPackaging: mule-application
+      packaging: jar
+  - org.openrewrite.maven.RemoveProperty:
+      propertyName: app.runtime
+  - org.openrewrite.maven.RemoveProperty:
+      propertyName: mule.maven.plugin.version
+  - org.openrewrite.xml.RemoveXmlTag:
+      xPath: /project/repositories
+      fileMatcher: '**/pom.xml'
+  - org.openrewrite.xml.RemoveXmlTag:
+      xPath: /project/pluginRepositories
+      fileMatcher: '**/pom.xml'
+  - org.openrewrite.maven.AddParentPom:
+      groupId: org.springframework.boot
+      artifactId: spring-boot-starter-parent
+      version: 4.1.3
+      relativePath: ''
+  - org.openrewrite.maven.AddDependency:
+      groupId: org.springframework.boot
+      artifactId: spring-boot-starter-web
+      version: 4.1.3
+      scope: compile
+  - org.openrewrite.maven.AddDependency:
+      groupId: org.springframework.boot
+      artifactId: spring-boot-starter-integration
+      version: 4.1.3
+      scope: compile
+  - org.openrewrite.maven.AddDependency:
+      groupId: org.springframework.integration
+      artifactId: spring-integration-http
+      version: 7.1.3
+      scope: compile
+  - org.openrewrite.maven.AddPlugin:
+      groupId: org.springframework.boot
+      artifactId: spring-boot-maven-plugin
+  - dev.dashaun.rewrite.MigrateMuleToSpringBoot
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: 'src/main/mule/**'
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: '**/src/main/mule/**'
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: 'mule-artifact.json'
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: '**/mule-artifact.json'
