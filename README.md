@@ -9,6 +9,8 @@
 
 > **Project status:** I'm not planning to maintain this repository. It was built for a customer engagement about continuous remediation and continuous migration, and it stays here as a reference. Fork it and adapt it for your own migration. See [Project status and maintenance](#project-status-and-maintenance).
 
+**Read the story:** [MuleSoft to Spring Boot with OpenRewrite, and When to Stop](https://dashaun.com/posts/mulesoft-to-spring-boot-openrewrite/) covers why these recipes exist, how they were tested on public Mule 4 repositories, and the companion [mulesoft-example](https://github.com/dashaun/mulesoft-example) contract tests.
+
 **The short version:** `mule-to-spring-recipes` is an open source set of OpenRewrite recipes that converts a MuleSoft Mule 4 HTTP application into a Spring Boot 4 application built on Spring Integration. Run one recipe, `dev.dashaun.MuleToSpringBootPipeline`, and it rewrites the `pom.xml`, turns each Mule flow into a Java `IntegrationFlow` bean, and deletes the Mule XML once every flow has migrated. Anything it cannot translate gets a `TODO`, and the original Mule XML stays in place so a developer can finish the work by hand.
 
 The [OpenRewrite](https://docs.openrewrite.org/) recipes target Mule 4 projects with `mule-application` packaging and produce a standalone **Spring Boot 4.1.3** application on the **Spring Integration Java DSL**, with zero MuleSoft dependencies left behind. Run them standalone with `rewrite-maven-plugin`, or automatically through **Tanzu Spring Application Advisor** using custom upgrade mappings. For a ready-to-migrate companion application with Testcontainers E2E contract tests, see [dashaun/mulesoft-example](https://github.com/dashaun/mulesoft-example).
