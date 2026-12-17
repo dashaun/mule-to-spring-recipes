@@ -3,10 +3,13 @@ type: specs.openrewrite.org/v1beta/recipe
 name: dev.dashaun.MuleToSpringBootPipeline
 displayName: Migrate Mule 4 application to Spring Boot and Spring Integration
 description: >-
-  Removes MuleSoft dependencies, plugins, properties, repositories, mule-application packaging,
-  and legacy Mule flow/artifact files, adds Spring Boot 4.1.3 parent POM, spring-boot-starter-web,
+  Removes Mule and MuleSoft dependencies and plugins (including MUnit, connectors, and Anypoint Exchange
+  assets matched by classifier), Mule properties, repositories,
+  and mule-application packaging, adds Spring Boot 4.1.3 parent POM, spring-boot-starter-web,
   spring-boot-starter-integration, spring-integration-http, and spring-boot-maven-plugin,
   and generates Spring Boot and Spring Integration Java DSL flows from Mule 4 XML files.
+  Properties that override a Spring Boot managed version, such as slf4j.version, are flagged for manual review.
+  Legacy Mule flow and artifact files are deleted only when every flow migrated without a manual-review TODO.
 recipeList:
   - org.openrewrite.maven.RemoveDependency:
       groupId: org.mule.*
@@ -14,6 +17,25 @@ recipeList:
   - org.openrewrite.maven.RemovePlugin:
       groupId: org.mule.*
       artifactId: '*'
+  - org.openrewrite.maven.RemoveDependency:
+      groupId: com.mulesoft.*
+      artifactId: '*'
+  - org.openrewrite.maven.RemovePlugin:
+      groupId: com.mulesoft.*
+      artifactId: '*'
+  # Anypoint Exchange assets are published under an organization ID, so match them by Mule classifier.
+  - org.openrewrite.xml.RemoveXmlTag:
+      xPath: "/project/dependencies/dependency[classifier='mule-plugin']"
+      fileMatcher: '**/pom.xml'
+  - org.openrewrite.xml.RemoveXmlTag:
+      xPath: "/project/dependencies/dependency[classifier='raml']"
+      fileMatcher: '**/pom.xml'
+  - org.openrewrite.xml.RemoveXmlTag:
+      xPath: "/project/dependencies/dependency[classifier='raml-fragment']"
+      fileMatcher: '**/pom.xml'
+  - org.openrewrite.xml.RemoveXmlTag:
+      xPath: "/project/dependencies/dependency[classifier='oas']"
+      fileMatcher: '**/pom.xml'
   - org.openrewrite.maven.ChangePackaging:
       groupId: '*'
       artifactId: '*'
@@ -23,6 +45,8 @@ recipeList:
       propertyName: app.runtime
   - org.openrewrite.maven.RemoveProperty:
       propertyName: mule.maven.plugin.version
+  - org.openrewrite.maven.RemoveProperty:
+      propertyName: munit.version
   - org.openrewrite.xml.RemoveXmlTag:
       xPath: /project/repositories
       fileMatcher: '**/pom.xml'
@@ -52,12 +76,6 @@ recipeList:
   - org.openrewrite.maven.AddPlugin:
       groupId: org.springframework.boot
       artifactId: spring-boot-maven-plugin
-  - dev.dashaun.rewrite.MigrateMuleToSpringBoot
-  - org.openrewrite.DeleteSourceFiles:
-      filePattern: 'src/main/mule/**'
-  - org.openrewrite.DeleteSourceFiles:
-      filePattern: '**/src/main/mule/**'
-  - org.openrewrite.DeleteSourceFiles:
-      filePattern: 'mule-artifact.json'
-  - org.openrewrite.DeleteSourceFiles:
-      filePattern: '**/mule-artifact.json'
+  - dev.dashaun.rewrite.FlagSpringBootManagedVersionOverrides
+  - dev.dashaun.rewrite.MigrateMuleToSpringBoot:
+      deleteMigratedMuleFiles: true

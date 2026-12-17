@@ -42,6 +42,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
+        <!-- OpenRewrite binds YAML recipe options to constructor parameter names -->
+        <maven.compiler.parameters>true</maven.compiler.parameters>
         <rewrite.version>8.131.1</rewrite.version>
         <junit.version>5.14.5</junit.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
