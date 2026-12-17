@@ -6,7 +6,7 @@
 
     <groupId>dev.dashaun</groupId>
     <artifactId>mule-to-spring-recipes</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.2.0</version>
 
     <name>mule-to-spring-recipes</name>
     <description>Custom OpenRewrite recipes for migrating Mule 4 HTTP applications to Spring Boot 4 and Spring Integration Java DSL</description>
