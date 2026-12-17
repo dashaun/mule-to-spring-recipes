@@ -6,16 +6,47 @@
 
     <groupId>dev.dashaun</groupId>
     <artifactId>mule-to-spring-recipes</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 
     <name>mule-to-spring-recipes</name>
-    <description>Custom OpenRewrite recipes for migrating Mule 4 applications to Spring Boot</description>
+    <description>Custom OpenRewrite recipes for migrating Mule 4 HTTP applications to Spring Boot 4 and Spring Integration Java DSL</description>
+    <url>https://github.com/dashaun/mule-to-spring-recipes</url>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>dashaun</id>
+            <name>DaShaun Carter</name>
+            <url>https://github.com/dashaun</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <url>https://github.com/dashaun/mule-to-spring-recipes</url>
+        <connection>scm:git:https://github.com/dashaun/mule-to-spring-recipes.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/dashaun/mule-to-spring-recipes.git</developerConnection>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/dashaun/mule-to-spring-recipes/issues</url>
+    </issueManagement>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
         <rewrite.version>8.131.1</rewrite.version>
         <junit.version>5.14.5</junit.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
+        <maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
     </properties>
 
     <dependencies>
@@ -73,6 +104,14 @@
     </dependencies>
 
     <build>
+        <extensions>
+            <!-- Lets `-Partifact-registry deploy` authenticate with gcloud credentials. -->
+            <extension>
+                <groupId>com.google.cloud.artifactregistry</groupId>
+                <artifactId>artifactregistry-maven-wagon</artifactId>
+                <version>2.2.5</version>
+            </extension>
+        </extensions>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -86,4 +125,87 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+            Publishes to a public Google Cloud Artifact Registry Maven repository until the
+            project publishes to Maven Central. Requires gcloud application-default
+            credentials and the Artifact Registry project id:
+            ./mvnw -Partifact-registry -Dartifact-registry.project=PROJECT_ID clean deploy
+        -->
+        <profile>
+            <id>artifact-registry</id>
+            <properties>
+                <artifact-registry.location>us-central1</artifact-registry.location>
+                <artifact-registry.repository>maven-public</artifact-registry.repository>
+                <artifact-registry.url>artifactregistry://${artifact-registry.location}-maven.pkg.dev/${artifact-registry.project}/${artifact-registry.repository}</artifact-registry.url>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <version>${maven-enforcer-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>require-artifact-registry-project</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireProperty>
+                                            <property>artifact-registry.project</property>
+                                            <message>Set -Dartifact-registry.project to the Google Cloud project id.</message>
+                                        </requireProperty>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>${maven-source-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>${maven-javadoc-plugin.version}</version>
+                        <configuration>
+                            <doclint>none</doclint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+            <distributionManagement>
+                <repository>
+                    <id>artifact-registry</id>
+                    <name>Google Cloud Artifact Registry</name>
+                    <url>${artifact-registry.url}</url>
+                </repository>
+                <snapshotRepository>
+                    <id>artifact-registry</id>
+                    <name>Google Cloud Artifact Registry</name>
+                    <url>${artifact-registry.url}</url>
+                </snapshotRepository>
+            </distributionManagement>
+        </profile>
+    </profiles>
 </project>

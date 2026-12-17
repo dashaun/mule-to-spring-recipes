@@ -30,11 +30,20 @@ flowchart LR
 
 ### Maven Coordinates
 
+Releases are published to Google Cloud Artifact Registry (`https://us-central1-maven.pkg.dev/dashaun-dev/maven-public`):
+
 ```xml
+<repositories>
+    <repository>
+        <id>dashaun-dev-maven-public</id>
+        <url>https://us-central1-maven.pkg.dev/dashaun-dev/maven-public</url>
+    </repository>
+</repositories>
+
 <dependency>
     <groupId>dev.dashaun</groupId>
     <artifactId>mule-to-spring-recipes</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 
@@ -97,7 +106,7 @@ Requires Java 17 or later. Maven is provided via the Maven Wrapper (`./mvnw`).
 ./mvnw clean install
 ```
 
-This runs the JUnit 5 `RewriteTest` suite in [`MigrateMuleToSpringBootTest.java`](src/test/java/dev/dashaun/rewrite/MigrateMuleToSpringBootTest.java) (covering `<ee:transform>`, `<set-payload>`, complex DataWeave `// TODO` generation, and the full composite `pom.xml` + file cleanup pipeline) and installs `dev.dashaun:mule-to-spring-recipes:1.0.0-SNAPSHOT` to your local Maven repository.
+This runs the JUnit 5 `RewriteTest` suite in [`MigrateMuleToSpringBootTest.java`](src/test/java/dev/dashaun/rewrite/MigrateMuleToSpringBootTest.java) (covering `<ee:transform>`, `<set-payload>`, complex DataWeave `// TODO` generation, and the full composite `pom.xml` + file cleanup pipeline) and installs `dev.dashaun:mule-to-spring-recipes:0.1.0` to your local Maven repository. See [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing) for the release and Artifact Registry publishing steps.
 
 > OpenRewrite `8.131.x` and `rewrite-maven-plugin:6.89.0` are published through the Code Genome Maven repository (`https://artifacts.codegenomeproject.org/maven`).
 
@@ -110,7 +119,7 @@ From the root of a Mule 4 Maven project (use JDK 17 when `mule-maven-plugin` run
 ```bash
 ./mvnw org.openrewrite.maven:rewrite-maven-plugin:6.89.0:run \
   -Drewrite.activeRecipes=dev.dashaun.MuleToSpringBootPipeline \
-  -Drewrite.recipeArtifactCoordinates=dev.dashaun:mule-to-spring-recipes:1.0.0-SNAPSHOT
+  -Drewrite.recipeArtifactCoordinates=dev.dashaun:mule-to-spring-recipes:0.1.0
 ```
 
 ### 2. Configure with Tanzu Spring Application Advisor
@@ -137,7 +146,7 @@ To trigger this migration automatically whenever Application Advisor discovers `
    {
      "rewriteArtifacts": [
        {
-         "coordinates": "dev.dashaun:mule-to-spring-recipes:1.0.0-SNAPSHOT",
+         "coordinates": "dev.dashaun:mule-to-spring-recipes:0.1.0",
          "minimalJavaVersion": "17"
        }
      ],
